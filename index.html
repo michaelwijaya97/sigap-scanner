@@ -49,6 +49,8 @@ button,input,select{font-family:inherit}
 .badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800}
 .badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
 .k::before{display:none}.k{background:var(--bluebg);color:var(--blue);border-radius:6px;padding:2px 7px;margin-right:4px}
+.k-OOT{background:#2563eb;color:#fff}.k-PREKURSOR{background:#7c3aed;color:#fff}.k-RCC{background:#be123c;color:#fff}
+.kb-OOT{border-top:5px solid #2563eb}.kb-PREKURSOR{border-top:5px solid #7c3aed}.kb-RCC{border-top:5px solid #be123c}
 .s-CLOSE{background:var(--okbg);color:var(--ok)}.s-OPEN{background:var(--badbg);color:var(--bad)}.s-CEK{background:var(--warnbg);color:var(--warn)}.s-BELUM{background:var(--graybg);color:var(--gray)}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .info{display:grid;grid-template-columns:95px 1fr;gap:5px 10px;font-size:13.5px;margin:10px 0}
@@ -141,7 +143,7 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ ret
 function toast(m,ms){ var t=$('#toast'); t.textContent=m; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(function(){ t.style.display='none'; },ms||2200); }
 function stCls(s){ return {'CLOSE':'s-CLOSE','OPEN':'s-OPEN','CEK SP':'s-CEK','BELUM DITERIMA':'s-BELUM'}[s]||'s-BELUM'; }
 function badge(s){ return '<span class="badge '+stCls(s)+'">'+esc(s||'-')+'</span>'; }
-function katB(k){ return String(k||'').split(',').filter(Boolean).map(function(x){ return '<span class="badge k">'+esc(x.trim())+'</span>'; }).join(''); }
+function katB(k){ return String(k||'').split(',').filter(Boolean).map(function(x){ var t=x.trim(); return '<span class="badge k k-'+esc(t)+'">'+esc(t==='RCC'?'RCC / RED':t)+'</span>'; }).join(''); }
 function dmy(s){ if(!s) return ''; var a=s.split(' '), p=a[0].split('-'); return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0]+(a[1]?' '+a[1]:'') : s; }
 function beep(ok){ try{ var c=new (window.AudioContext||window.webkitAudioContext)(), o=c.createOscillator(), g=c.createGain();
   o.frequency.value=ok?1050:240; o.type=ok?'sine':'square'; g.gain.value=.1; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+(ok?.12:.35)); }catch(e){} }
@@ -255,7 +257,7 @@ function lookup(code){
   }).catch(function(e){ beep(false); showError(e.message); })
   .then(function(){ $('#hint').textContent='Arahkan garis merah ke barcode No Faktur'; });
 }
-function closeSheet(){ $('#sheet').classList.remove('on'); S.cur=null; S.pick=null; S.busy=false; setTimeout(resumeCam,250); }
+function closeSheet(){ $('#sheet').className='sheet'; S.cur=null; S.pick=null; S.busy=false; setTimeout(resumeCam,250); }
 function showNotFound(no){
   $('#sheetBody').innerHTML='<div class="row" style="justify-content:space-between"><span class="no">'+esc(no)+'</span><span class="badge s-OPEN">TIDAK DITEMUKAN</span></div>'+
     '<div class="note err">Faktur tidak ada di database OOT / Prekursor / RCC.</div><button class="b" style="width:100%" onclick="closeSheet()">Scan berikutnya</button>';
@@ -283,6 +285,7 @@ function showSheet(r){
     '<div class="field"><label>Salesman (untuk follow up)</label><input id="salesIn" list="salesDl" value="'+esc(d.sales||'')+'"><datalist id="salesDl">'+salesOpts+'</datalist></div>'+
     '<div class="row" style="gap:10px"><button class="b sec" style="flex:1" onclick="closeSheet()">Lewati</button><button class="b" style="flex:2" id="btnSave" disabled onclick="save()">Simpan Validasi</button></div>';
   $('#sheet').classList.add('on');
+  $('#sheet').className='sheet on kb-'+String(d.kat||'').split(',')[0].trim();
 }
 function pick(t){
   S.pick=t;
